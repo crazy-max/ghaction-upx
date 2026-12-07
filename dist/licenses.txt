@@ -162,12 +162,11 @@ software or this license, under any kind of legal claim._**
 
 -----------
 
-The following npm packages may be included in this product:
+The following npm package may be included in this product:
 
- - @actions/http-client@4.0.0
  - @actions/http-client@4.0.1
 
-These packages each contain the following license:
+This package contains the following license:
 
 Actions Http Client for Node.js
 
@@ -267,7 +266,7 @@ software or this license, under any kind of legal claim.***
 
 The following npm package may be included in this product:
 
- - undici@6.23.0
+ - undici@6.29.2
 
 This package contains the following license:
 
@@ -329,7 +328,7 @@ SOFTWARE.
 
 The following npm package may be included in this product:
 
- - semver@7.7.4
+ - semver@7.8.6
 
 This package contains the following license:
 
@@ -383,7 +382,6 @@ THE SOFTWARE.
 
 The following npm packages may be included in this product:
 
- - @actions/core@3.0.0
  - @actions/core@3.0.1
  - @actions/exec@3.0.0
  - @actions/io@3.0.2
