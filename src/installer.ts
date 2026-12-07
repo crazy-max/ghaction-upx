@@ -39,8 +39,7 @@ export async function getUPX(version: string): Promise<string> {
   const filename = util.format('%s.%s', getName(semver), osPlat == 'win32' ? 'zip' : 'tar.xz');
   const downloadUrl = util.format('https://github.com/upx/upx/releases/download/v%s/%s', semver, filename);
 
-  core.startGroup(`Downloading ${downloadUrl}...`);
-
+  core.info(`Downloading ${downloadUrl}...`);
   const downloadPath: string = await tc.downloadTool(downloadUrl);
   core.info(`Downloaded to ${downloadPath}`);
 
@@ -57,8 +56,6 @@ export async function getUPX(version: string): Promise<string> {
 
   const exePath: string = path.join(cachePath, getName(semver), osPlat == 'win32' ? 'upx.exe' : 'upx');
   core.debug(`Exe path is ${exePath}`);
-  core.endGroup();
-
   return exePath;
 }
 

@@ -17,10 +17,6 @@ inputs:
   args:
     description: 'Arguments to pass to UPX'
     required: false
-  file:
-    deprecationMessage: 'file is deprecated. Please use files input instead.'
-    description: 'File to compress'
-    required: false
   install-only:
     description: 'Just install upx'
     default: 'false'

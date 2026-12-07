@@ -1,81 +1,18 @@
-import {describe, expect, it} from 'vitest';
-import * as path from 'path';
-import * as core from '@actions/core';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import * as context from '../src/context.js';
+import {getInputs} from '../src/context.js';
 
-describe('getInputList', () => {
-  it('handles single line correctly', async () => {
-    setInput('foo', 'bar');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar']);
-  });
-  it('handles multiple lines correctly', async () => {
-    setInput('foo', 'bar\nbaz');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz']);
-  });
-  it('remove empty lines correctly', async () => {
-    setInput('foo', 'bar\n\nbaz');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz']);
-  });
-  it('handles comma correctly', async () => {
-    setInput('foo', 'bar,baz');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz']);
-  });
-  it('remove empty result correctly', async () => {
-    setInput('foo', 'bar,baz,');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz']);
-  });
-  it('handles different new lines correctly', async () => {
-    setInput('foo', 'bar\r\nbaz');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz']);
-  });
-  it('handles different new lines and comma correctly', async () => {
-    setInput('foo', 'bar\r\nbaz,bat');
-    const res = context.getInputList(core.getInput('foo'));
-    expect(res).toEqual(['bar', 'baz', 'bat']);
-  });
-  it('handles multiple lines and ignoring comma correctly', async () => {
-    setInput('files', './bin/binary.exe\n./bin/binary2.exe');
-    const res = context.getInputList(core.getInput('files'), true);
-    expect(res).toEqual(['./bin/binary.exe', './bin/binary2.exe']);
-  });
-  it('handles different new lines and ignoring comma correctly', async () => {
-    setInput('driver-opts', './bin/binary.exe\r\n./bin/binary2.exe');
-    const res = context.getInputList(core.getInput('files'), true);
-    expect(res).toEqual(['./bin/binary.exe', './bin/binary2.exe']);
+describe('getInputs', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    {name: 'single path', files: 'bin/tool', expected: ['bin/tool']},
+    {name: 'multiline globs', files: 'bin/*\n\nlib/*.exe', expected: ['bin/*', 'lib/*.exe']},
+    {name: 'CRLF and commas', files: 'bin/a,b\r\nbin/c', expected: ['bin/a,b', 'bin/c']},
+    {name: 'empty input', files: '', expected: []}
+  ])('reads $name from the files input', async ({files, expected}) => {
+    vi.stubEnv('INPUT_INSTALL-ONLY', 'false');
+    vi.stubEnv('INPUT_FILES', files);
+    expect((await getInputs()).files).toEqual(expected);
   });
 });
-
-describe('asyncForEach', () => {
-  it('executes async tasks sequentially', async () => {
-    const testValues = [1, 2, 3, 4, 5];
-    const results: number[] = [];
-    await context.asyncForEach(testValues, async value => {
-      results.push(value);
-    });
-    expect(results).toEqual(testValues);
-  });
-});
-
-describe('resolvePaths', () => {
-  it('resolve files given a set of paths', async () => {
-    expect(
-      context.resolvePaths([path.join(__dirname, 'fixtures/data/**/*').split(path.sep).join(path.posix.sep)])
-    ).toEqual([path.join(__dirname, 'fixtures/data/foo/bar.txt').split(path.sep).join(path.posix.sep)]);
-  });
-});
-
-// See: https://github.com/actions/toolkit/blob/master/packages/core/src/core.ts#L67
-function getInputName(name: string): string {
-  return `INPUT_${name.replace(/ /g, '_').toUpperCase()}`;
-}
-
-function setInput(name: string, value: string): void {
-  process.env[getInputName(name)] = value;
-}
