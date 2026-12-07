@@ -1,5 +1,7 @@
+import {lstatSync} from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import {globSync} from 'glob';
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 
@@ -23,17 +25,15 @@ async function run(): Promise<void> {
       return;
     }
 
-    const files: string[] = context.resolvePaths(inputs.files);
+    const files = inputs.files.flatMap(pattern => globSync(pattern).filter(file => lstatSync(file).isFile()));
     if (files.length == 0) {
       core.warning(`No files were found. Please check the 'files' input.`);
       return;
     }
 
-    await context.asyncForEach(files, async filepath => {
-      core.startGroup(`Compressing ${filepath}...`);
+    for (const filepath of files) {
       await exec.exec(`${upx} ${inputs.args} ${filepath}`);
-      core.endGroup();
-    });
+    }
   } catch (error) {
     core.setFailed(error.message);
   }
